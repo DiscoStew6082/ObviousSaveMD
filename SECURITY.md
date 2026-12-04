@@ -1,28 +1,26 @@
-# Security Policy
+# Security policy
 
-ObviousSaveMD treats Markdown as plain text. It does not render Markdown into HTML, does not use `WKWebView`, and does not fetch remote Markdown resources.
+Opening Markdown files loads plain text without HTML rendering, a web view, or resource fetching. Clipboard paste is separate. It can use Apple's HTML or RTF importer to extract text, so the document-open claims do not cover clipboard imports.
 
-## Supported Versions
+## Supported versions
 
 This project is pre-release. Security notes apply to the current `main` branch after publication unless a release process is added later.
 
-## Supported Security Checks
+## Supported security checks
 
-When opening a document, the app rejects:
+When opening a document, the reader rejects:
 
-- symlinks
-- directories and other non-regular files
-- named pipes and other blocking special files
-- files larger than the configured read limit
-- files containing NUL bytes
-- invalid UTF-8
+- symlinks at the final path component
+- non-regular files, including directories and named pipes
+- files larger than the configured read limit (20 MiB by default)
+- files containing NUL bytes or invalid UTF-8
 
-Read and decode work runs off the main actor, and stale open results are ignored if the current document has changed or a newer open request has happened.
+Reading and decoding happen off the main actor. A newer open request supersedes older results. A successful read only replaces the current document if its text, file URL, and unsaved-changes flag still match the values captured before reading.
 
-## Current Limitations
+## Current limitations
 
 - The app bundle is not sandboxed.
-- Save-side symlink and non-regular-file checks are preflight checks before Foundation's atomic write.
+- Save checks for final-component symlinks and non-regular existing destinations before Foundation's atomic write. These preflight checks do not guarantee the destination stays unchanged between the check and the write.
 - Very large but valid files under the read limit may still be expensive for AppKit text layout.
 - There is not yet a formal private vulnerability disclosure channel for this personal project.
 
